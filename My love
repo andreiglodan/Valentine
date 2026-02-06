@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vrei să fii Valentine-ul meu?</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #ffdeeb;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            overflow-x: hidden;
+            transition: background-color 0.5s ease;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            max-width: 90%;
+            z-index: 5;
+        }
+
+        h1 { color: #d63384; font-size: 2rem; margin-bottom: 20px; }
+
+        .buttons {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            min-height: 150px;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        #yesBtn { background-color: #4CAF50; color: white; transition: all 0.2s ease; z-index: 100; }
+        #noBtn { background-color: #f44336; color: white; position: relative; z-index: 10; }
+
+        .memory-book {
+            display: none;
+            padding: 20px;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .memory-book h1, .memory-book p, .memory-book h2 {
+            color: #ffffff !important;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+        }
+
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .polaroid {
+            background: white;
+            padding: 10px 10px 25px 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transform: rotate(-2deg);
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+
+        .polaroid:nth-child(even) { transform: rotate(3deg); }
+        .polaroid:hover { transform: scale(1.05) rotate(0deg); }
+
+        .polaroid img { width: 100%; height: 200px; object-fit: cover; }
+
+        .polaroid p {
+            margin: 15px 0 0 0;
+            font-family: 'Brush Script MT', cursive;
+            font-size: 1.2rem;
+            color: #333 !important;
+            text-shadow: none !important;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.9);
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            color: white;
+            padding: 20px;
+        }
+
+        .modal img {
+            max-width: 90%;
+            max-height: 70vh;
+            border: 5px solid white;
+            border-radius: 10px;
+        }
+
+        .modal-text {
+            margin-top: 20px;
+            font-size: 1.5rem;
+            font-style: italic;
+            max-width: 600px;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px; right: 30px;
+            font-size: 40px; color: white; cursor: pointer;
+        }
+
+        .celebration-gif { width: 150px; margin: 10px auto; display: block; }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="mainContainer">
+        <div class="gif-container">
+            <img src="https://tenor.com/view/dudu-bubu-dudu-love-dudu-heart-dudu-gif-4026913279718984993.gif" alt="Cute cat">
+        </div>
+        <h1>Will you be my Valentine? ❤️</h1>
+        <div class="buttons">
+            <button id="yesBtn">DA! 😍</button>
+            <button id="noBtn">NU 😢</button>
+        </div>
+    </div>
+
+    <div class="memory-book" id="memoryBook">
+        <h1>Știam eu! ❤️</h1>
+        <img src="https://tenor.com/view/dudu-dudu-bubu-dudu-bubu-love-bubu-dudu-love-bubu-love-dudu-gif-10014143842461151933.gif" class="celebration-gif">
+        <p>Apasă pe poze pentru o mică surpriză:</p>
+
+        <div class="photo-grid">
+            <div class="polaroid" onclick="openModal('image1.jpg', 'Aici a fost momentul în care am simțit cuvintele \'te iubesc\'! ✨')">
+                <img src="image1.jpg" alt="Foto 1">
+                <p>Zi de care nu o sa uit niciodata</p>
+            </div>
+            
+            <div class="polaroid" onclick="openModal('image2.jpg', 'Cel mai frumos zambet pe care l-am vazut vreodata. ❤️')">
+                <img src="image2.jpg" alt="Foto 2">
+                <p>Zâmbetul tău ✨</p>
+            </div>
+
+            <div class="polaroid" onclick="openModal('image3.jpg', 'Cea mai frumoasă și specială zi pe care am fost norocos să o petrec alături de tine! 🌹')">
+                <img src="image3.jpg" alt="Foto 3">
+                <p>Ziua completa</p>
+            </div>
+        </div>
+
+        <h2>Love you the most! 🌹</h2>
+    </div>
+
+    <div id="myModal" class="modal">
+        <span class="close-modal" onclick="closeModal()">&times;</span>
+        <img id="modalImg">
+        <div id="modalText" class="modal-text"></div>
+    </div>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const mainContainer = document.getElementById('mainContainer');
+        const memoryBook = document.getElementById('memoryBook');
+        let yesSize = 1.2;
+
+        noBtn.addEventListener('mouseover', () => {
+            noBtn.style.position = 'absolute';
+            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
+            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight);
+            noBtn.style.left = `${x}px`;
+            noBtn.style.top = `${y}px`;
+            yesSize += 0.4;
+            yesBtn.style.fontSize = `${yesSize}rem`;
+            yesBtn.style.padding = `${15 + (yesSize * 5)}px ${30 + (yesSize * 10)}px`;
+        });
+
+        yesBtn.addEventListener('click', () => {
+            mainContainer.style.display = 'none';
+            memoryBook.style.display = 'block';
+            document.body.style.backgroundColor = "#d63384";
+            document.body.style.overflowY = "auto";
+        });
+
+        function openModal(imgSrc, text) {
+            document.getElementById('myModal').style.display = "flex";
+            document.getElementById('modalImg').src = imgSrc;
+            document.getElementById('modalText').innerHTML = text;
+            document.body.style.overflow = "hidden";
+        }
+
+        function closeModal() {
+            document.getElementById('myModal').style.display = "none";
+            document.body.style.overflow = "auto";
+        }
+
+        window.onclick = function(event) {
+            if (event.target == document.getElementById('myModal')) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>
